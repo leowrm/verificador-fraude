@@ -18,8 +18,10 @@ public class Verifica {
         List<RuleMatch> testatdos = lang.check(msg);
 
         if(testatdos.isEmpty()) {
+
             return 0;
         }else {
+            System.out.println(" -- Erros gramaticais foram encontrados!");
             return 1;
         }
     }
