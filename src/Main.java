@@ -6,6 +6,7 @@ public class Main {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         String mensagem = scanner.nextLine();
-        ComparadorLista.comparar(mensagem);
+        int fraudes = ComparadorLista.comparar(mensagem);
+        System.out.println(fraudes);
     }
 }

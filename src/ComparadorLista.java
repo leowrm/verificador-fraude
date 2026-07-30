@@ -1,5 +1,6 @@
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.util.ArrayList;
 import java.util.Scanner;
 import java.util.HashSet;
 import java.util.Set;
@@ -8,7 +9,8 @@ import java.io.File;
 
 public class ComparadorLista {
 
-    public static void comparar(String mensagem) {
+    public static int comparar(String mensagem) {
+        ArrayList<String> lista = new ArrayList<>();
         String caminhoArquivo = "palavras.txt";
         Set<String> palavrasDoArquivo = new HashSet<>();
         try (Scanner leitorArquivo = new Scanner(new File(caminhoArquivo))) {
@@ -20,7 +22,7 @@ public class ComparadorLista {
             }
         } catch (FileNotFoundException e) {
             System.err.println("Erro: arquivo" + caminhoArquivo + "não encontrado.");
-            return ;
+            return 1;
 
         }
 
@@ -31,13 +33,22 @@ public class ComparadorLista {
             if (palavraLimpa.isEmpty()) continue;
             if (palavrasDoArquivo.contains(palavraLimpa)) {
                 System.out.println("Encontrada palavra suspeita " + palavraLimpa);
+                lista.add(palavraLimpa);
             }
-        }
+
+            }
+            return lista.size();
+
+
     }
 
     private static String limparPalavra(String palavras){
             return palavras.toLowerCase().replaceAll("[áàâã]", "a")
-                    .replaceAll("[éèê]", "e");
+                    .replaceAll("[éèê]", "e")
+                    .replaceAll("[óòõô]", "o")
+                    .replaceAll("[íìî]", "i")
+                    .replaceAll("[úùû]", "u");
+
 
         }
 }
