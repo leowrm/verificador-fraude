@@ -7,6 +7,7 @@ public class Pontuador {
     public void calcular(String msg) throws IOException {
         Verifica verifica = new Verifica();
         int pontos = verifica.gramatica(msg);
+        pontos += verifica.comparar(msg);
         diagnostico(pontos);
     }
 
