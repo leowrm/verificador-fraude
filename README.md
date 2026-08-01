@@ -1,4 +1,3 @@
-Markdown
 # Verificador de Fraude (Pega Fraude)
 
 Sistema em Java para terminal que recebe mensagens suspeitas e calcula o risco de golpe através de um sistema de pontuação algorítmica.
