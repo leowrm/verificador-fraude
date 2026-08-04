@@ -25,47 +25,113 @@ public class Verifica implements limpaPalavra {
         List<RuleMatch> testatdos = lang.check(msg);
 
         if(testatdos.isEmpty()) {
-
             return 0;
         }else {
+            for (RuleMatch testatdo : testatdos) {
+                System.out.println(testatdo.getMessage());
+            }
             System.out.println(" -- Erros gramaticais foram encontrados!");
             return 1;
         }
     }
 
-    public int comparar(String mensagem) throws FileNotFoundException {
-        ArrayList<String> lista = new ArrayList<>();
+    public int gatilhoUrgencia(String mensagem) throws FileNotFoundException {
+         ArrayList<String> lista = new ArrayList<>();
 
         Set<String> palavrasDoArquivo = new HashSet<>();
 
-        InputStream input = getClass().getResourceAsStream("/palavras.txt");
+        InputStream input = getClass().getResourceAsStream("/palavrasUrgencia.txt");
 
         if (input == null) {
-            throw new FileNotFoundException("palavras.txt não encontrado em resources.");
+            throw new FileNotFoundException("palavrasDados.txt não encontrado em resources.");
         }
 
         try (Scanner leitorArquivo = new Scanner(input)) {
+            leitorArquivo.useDelimiter(",");
             while (leitorArquivo.hasNext()) {
-                String palavra = limparPalavra(leitorArquivo.next());
+
+                String termoDig = leitorArquivo.next().trim();
+                String palavra = limparPalavra(termoDig);
                 if (!palavra.isEmpty()) {
                     palavrasDoArquivo.add(palavra);
                 }
             }
         }
 
-        String[] palavrasDaMensagem = mensagem.split("\\s+");
-        System.out.println("--Resultado da comparação--");
-        for (String palavraCrua : palavrasDaMensagem) {
-            String palavraLimpa = limparPalavra(palavraCrua);
-            if (palavraLimpa.isEmpty()) continue;
-            if (palavrasDoArquivo.contains(palavraLimpa)) {
-                System.out.println("Encontrada palavra suspeita " + palavraLimpa);
-                lista.add(palavraLimpa);
-            }
+        String mensagemLimpa = limparPalavra(mensagem);
 
+        for (String termoSuspeito : palavrasDoArquivo ) {
+            if (mensagemLimpa.matches(".*\\b" + termoSuspeito + "\\b.*")) {
+                System.out.println("Encontrada palavra suspeita: " + termoSuspeito + " (gatilho de urgencia)");
+                lista.add(termoSuspeito);
+            }
         }
         return lista.size();
+    }
 
 
+    public int gatilhoDados(String mensagem) throws FileNotFoundException {
+        ArrayList<String> lista = new ArrayList<>();
+
+        Set<String> palavrasDoArquivo = new HashSet<>();
+
+        InputStream input = getClass().getResourceAsStream("/palavrasDados.txt");
+
+        if (input == null) {
+            throw new FileNotFoundException("palavrasDados.txt não encontrado em resources.");
+        }
+
+        try (Scanner leitorArquivo = new Scanner(input)) {
+            leitorArquivo.useDelimiter(",");
+            while (leitorArquivo.hasNext()) {
+
+                String termoDig = leitorArquivo.next().trim();
+                String palavra = limparPalavra(termoDig);
+                if (!palavra.isEmpty()) {
+                    palavrasDoArquivo.add(palavra);
+                }
+            }
+        }
+
+        String mensagemLimpa = limparPalavra(mensagem);
+
+        for (String termoSuspeito : palavrasDoArquivo ) {
+            if (mensagemLimpa.matches(".*\\b" + termoSuspeito + "\\b.*")) {
+                System.out.println("Encontrada palavra suspeita: " + termoSuspeito + " (gatilho de dados)");
+                lista.add(termoSuspeito);
+            }
+        }
+        return lista.size();
+    }
+
+    public int gatilhoLink(String mensagem) {
+        int alertas = 0;
+
+        String msg = mensagem.toLowerCase();
+
+        boolean temLink = msg.contains("http://") || msg.contains("https://");
+
+        if (temLink) {
+            if (msg.contains("http://")) {
+                System.out.println("--> ALERTA: O link usa 'http://' (conexão não segura).");
+                alertas++;
+            }
+
+            String[] encurtadores = {
+                    "bit.ly", "tinyurl.com", "cutt.ly", "t.co",
+                    "encurta.net", "is.gd", "abre.ai", "goo.gl",
+                    "ow.ly", "shorte.st", "rb.gy"
+            };
+
+            for (String encurtador : encurtadores) {
+                if (msg.contains(encurtador)) {
+                    System.out.println("--> ALERTA: O link usa um encurtador suspeito (" + encurtador + ")");
+                    alertas++;
+                    break;
+                }
+            }
+        }
+
+        return alertas;
     }
 }
