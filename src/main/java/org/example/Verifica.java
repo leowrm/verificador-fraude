@@ -27,17 +27,21 @@ public class Verifica implements limpaPalavra {
         if(testatdos.isEmpty()) {
             return 0;
         }else {
+            System.out.println("==============================================");
+            System.out.println("\tErros gramaticais foram encontrados");
+            System.out.println("-----------------------------------------------");
             for (RuleMatch testatdo : testatdos) {
-                System.out.println(testatdo.getMessage());
+                System.out.println("--> " + testatdo.getMessage());
             }
-            System.out.println(" -- Erros gramaticais foram encontrados!");
+            System.out.println("==============================================");
+
             return 1;
         }
     }
 
     public int gatilhoUrgencia(String mensagem) throws FileNotFoundException {
-         ArrayList<String> lista = new ArrayList<>();
 
+        ArrayList<String> lista = new ArrayList<>();
         Set<String> palavrasDoArquivo = new HashSet<>();
 
         InputStream input = getClass().getResourceAsStream("/palavrasUrgencia.txt");
@@ -62,11 +66,22 @@ public class Verifica implements limpaPalavra {
 
         for (String termoSuspeito : palavrasDoArquivo ) {
             if (mensagemLimpa.matches(".*\\b" + termoSuspeito + "\\b.*")) {
-                System.out.println("Encontrada palavra suspeita: " + termoSuspeito + " (gatilho de urgencia)");
                 lista.add(termoSuspeito);
             }
         }
-        return lista.size();
+        if (!lista.isEmpty()){
+            System.out.println("\n==============================================");
+            System.out.println("\t\tGatilhos de urgencia detectados");
+            System.out.println("-----------------------------------------------");
+            for (String s : lista) {
+                System.out.println("--> " + s);
+            }
+            System.out.println("==============================================");
+        }
+        if(!lista.isEmpty()){
+            return 1;
+        }
+        return 0;
     }
 
 
@@ -97,11 +112,22 @@ public class Verifica implements limpaPalavra {
 
         for (String termoSuspeito : palavrasDoArquivo ) {
             if (mensagemLimpa.matches(".*\\b" + termoSuspeito + "\\b.*")) {
-                System.out.println("Encontrada palavra suspeita: " + termoSuspeito + " (gatilho de dados)");
                 lista.add(termoSuspeito);
             }
         }
-        return lista.size();
+        if (!lista.isEmpty()){
+            System.out.println("\n==============================================");
+            System.out.println("\tGatilhos de pedido de dados detectados");
+            System.out.println("-----------------------------------------------");
+            for (String s : lista) {
+                System.out.println("--> " + s);
+            }
+            System.out.println("==============================================");
+        }
+        if (!lista.isEmpty()){
+            return 1;
+        }
+        return 0;
     }
 
     public int gatilhoLink(String mensagem) {
@@ -113,7 +139,10 @@ public class Verifica implements limpaPalavra {
 
         if (temLink) {
             if (msg.contains("http://")) {
-                System.out.println("--> ALERTA: O link usa 'http://' (conexão não segura).");
+                System.out.println("\n==============================================");
+                System.out.println("\t\tDetectados problemas com links");
+                System.out.println("-----------------------------------------------");
+                System.out.println("--> O link usa protocolo http e não o https (conexão não segura).");
                 alertas++;
             }
 
@@ -125,13 +154,17 @@ public class Verifica implements limpaPalavra {
 
             for (String encurtador : encurtadores) {
                 if (msg.contains(encurtador)) {
-                    System.out.println("--> ALERTA: O link usa um encurtador suspeito (" + encurtador + ")");
+                    System.out.println("--> O link usa um encurtador suspeito (" + encurtador + ")");
+                    System.out.println("\n==============================================");
                     alertas++;
                     break;
                 }
             }
         }
 
-        return alertas;
+        if (alertas > 0){
+            return 1;
+        }
+        return 0;
     }
 }

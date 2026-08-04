@@ -1,4 +1,5 @@
 package org.example;
+import utills.MensagemCuidado;
 
 import java.io.IOException;
 
@@ -15,20 +16,23 @@ public class Pontuador {
     }
 
     private void diagnostico(int ponto) {
-        if (ponto == 0) {
-            System.out.println("\n\n-----------------------------------");
-            System.out.println("| Mensagem potencialmente segura! |");
-            System.out.println("-----------------------------------");
-        } else if (ponto <= 2) {
-            System.out.println("\n\n--------------------------------------------------------------------------------");
-            System.out.println("| Cuidado, essa mensagem possui caracteristica que à caracterizam como suspeita |");
+        if (ponto <= 1) {
+            System.out.println("\n\n=================================");
+            System.out.println("| MENSAGEM POTENCIALMENTE SEGURA! |");
+            System.out.println("=================================");
+        } else if (ponto <= 3) {
+            MensagemCuidado.printMsgCuidado();
+            System.out.println("------------------------------------------------------------------------");
+            System.out.println("| Essa mensagem possui caracteristica que à caracterizam como suspeita |");
+            System.out.println("------------------------------------------------------------------------");
+        } else if (ponto <= 5) {
+            MensagemCuidado.printMsgCuidado();
+            System.out.println("------------------------------------------------");
+            System.out.println("| Essa mensagem possui alto risco de ser golpe |");
+            System.out.println("------------------------------------------------");
+        } else if (ponto >= 6) {
+            MensagemCuidado.printMsgCuidado();
             System.out.println("--------------------------------------------------------------------------------");
-        } else if (ponto <= 4) {
-            System.out.println("\n\n--------------------------------------------------------------------------------");
-            System.out.println("| Cuidado, essa mensagem possui alto risco de ser golpe |");
-            System.out.println("--------------------------------------------------------------------------------");
-        } else if (ponto > 4) {
-            System.out.println("\n\n--------------------------------------------------------------------------------");
             System.out.println("| ai fodeu |");
             System.out.println("--------------------------------------------------------------------------------");
         }
